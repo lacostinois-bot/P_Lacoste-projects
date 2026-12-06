@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P Lacoste - Projects</title>
+<meta name="description" content="P Lacoste - Experiments in Mathematics and Art">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='5' fill='%237c9cff'/%3E%3Cpath d='M0 10A10 10 0 0 0 10 0M10 20A10 10 0 0 1 20 10' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Two-colour palette: burgundy + mustard (cream is just for text) */
+    --bg: #1c0a0d;
+    --surface: #29111a;
+    --surface-2: #361820;
+    --border: #4a2229;
+    --text: #f3e4cc;
+    --muted: #c4a68c;
+    --accent: #e2a73a;
+    --accent-text: #1c0a0d;
+    --radius: 14px;
+    --shadow: 0 14px 34px -14px rgba(0,0,0,.75);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.55 "Futura", "Futura PT", "Jost", "Century Gothic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 56px 24px 40px; }
+
+  /* Header */
+  header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+  .avatar {
+    width: 96px; height: 96px; border-radius: 50%;
+    border: 2px solid var(--accent); background: #a9def0; display: block;
+  }
+  .pool { cursor: pointer; box-shadow: 0 0 0 6px rgba(226,167,58,.12), 0 10px 26px -10px rgba(0,0,0,.7); transition: transform .2s ease; }
+  .pool:hover { transform: scale(1.04); }
+  .pool:active { transform: scale(.97); }
+  .pool:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .title h1 { margin: 0; font-size: clamp(28px, 5vw, 44px); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; line-height: 1.15; color: var(--accent); }
+  .title p { margin: 8px 0 0; color: var(--text); letter-spacing: .18em; text-transform: uppercase; font-size: 13px; }
+  .title p a { color: var(--accent); text-decoration: none; }
+  .title p a:hover { text-decoration: underline; }
+
+  /* Controls */
+  .controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 28px; }
+  .search { position: relative; flex: 1 1 260px; }
+  .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  input, select {
+    width: 100%; font: inherit; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 14px; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .search input { padding-left: 40px; }
+  select { width: auto; cursor: pointer; padding-right: 32px; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a92a6' stroke-width='1.6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .count { color: var(--muted); font-size: 14px; white-space: nowrap; }
+
+  /* Grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+  @media (max-width: 520px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+  .card {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    animation: rise .45s ease both;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .thumb { display: block; position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--surface-2); isolation: isolate; }
+.thumb .shot {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: center top;
+    opacity: 0; transition: opacity .5s ease, transform .6s ease;
+  }
+  .thumb .shot.loaded { opacity: 1; }
+  .card:hover .thumb .shot { transform: scale(1.04); }
+  .card:hover .thumb::after { background: rgba(226,167,58,.06); }
+  .thumb::after { content: ""; position: absolute; inset: 0; z-index: 1; transition: background .2s; }
+  .thumb svg { width: 100%; height: 100%; display: block; transition: transform .6s ease; }
+  .card:hover .thumb svg { transform: scale(1.06) rotate(.6deg); }
+  .thumb .badge {
+    position: absolute; left: 10px; bottom: 10px; z-index: 2;
+    font-size: 11px; font-weight: 600; letter-spacing: .02em;
+    padding: 3px 9px; border-radius: 999px;
+    background: rgba(28,10,13,.7); color: #f3e4cc; backdrop-filter: blur(6px);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(226,167,58,.3); }
+
+  .body { padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .body h2 { margin: 0; font-size: 15px; letter-spacing: .03em; line-height: 1.3; }
+  .body h2 a { text-decoration: none; }
+  .body h2 a:hover { color: var(--accent); }
+  .desc { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; flex: 1;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .desc.empty { font-style: italic; opacity: .7; }
+  .meta { display: flex; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 11.5px; }
+  .meta span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .topics { display: flex; gap: 6px; flex-wrap: wrap; }
+  .topic { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+  .actions { display: flex; gap: 8px; margin-top: 4px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 7px 10px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    text-decoration: none; white-space: nowrap; border: 1px solid var(--border); transition: background .15s, border-color .15s, color .15s;
+  }
+  .btn.primary { flex: 1; background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ghost { background: transparent; }
+  .btn.ghost:hover { background: var(--surface-2); }
+
+  /* Skeleton + states */
+  .skeleton .thumb, .skeleton .line { background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: shimmer 1.3s infinite linear; }
+  .skeleton .line { height: 12px; border-radius: 6px; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .state { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--muted);
+    border: 1px dashed var(--border); border-radius: var(--radius); }
+  .state strong { color: var(--text); display: block; font-size: 17px; margin-bottom: 4px; }
+
+  footer { margin-top: 56px; text-align: center; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <canvas class="avatar pool" id="pool" width="96" height="96" role="button" tabindex="0" aria-label="Calm pool: click to bring in the waves" title="Click the water"></canvas>
+    <div class="title">
+      <h1 id="heading">P Lacoste - Projects</h1>
+      <p id="subtitle">Experiments in Mathematics and Art</p>
+    </div>
+  </header>
+
+  <div class="controls">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search projects…" autocomplete="off" aria-label="Search projects">
+    </label>
+    <select id="sort" aria-label="Sort projects">
+      <option value="updated">Recently updated</option>
+      <option value="created">Newest</option>
+      <option value="name">Name (A–Z)</option>
+      <option value="stars">Most stars</option>
+    </select>
+    <span class="count" id="count"></span>
+  </div>
+
+  <main class="grid" id="grid" aria-live="polite"></main>
+
+  <footer>
+    Auto-generated from the <a id="profileLink" href="#">GitHub profile</a> · hosted on GitHub Pages
+  </footer>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG — edit these if you like
+   ========================================================= */
+const CONFIG = {
+  // Used when the page isn't served from <user>.github.io (e.g. opened locally).
+  defaultUser: "lacostinois-bot",
+  // Repo names to hide even if they have Pages enabled.
+  hide: [],
+  // Repo names to show first, in this order.
+  pinned: [],
+  // Show forked repos that have Pages?
+  includeForks: false,
+  // Extra links not detected automatically: { name, url, description, repo? }
+  extra: [],
+  // Your repos, built in so they always show (even offline). Anything new on GitHub is added automatically.
+  known: [
+    { name: "truchet-grid", description: "A browser tool for laying out smooth Truchet tiles on an n × m grid", language: "JavaScript", created: "2026-12-06T05:36:55Z", updated: "2026-12-06T05:38:49Z" },
+    { name: "truchet-clouds", description: "Interactive m × n tiling editor for Truchet cloud and stripe tiles", language: "JavaScript", created: "2026-12-06T07:36:54Z", updated: "2026-12-06T07:37:22Z" },
+    { name: "truchet-clouds-hexagons", description: "Create a Truchet tile pattern using hexagons", language: "HTML", created: "2026-12-06T14:20:37Z", updated: "2026-12-06T14:21:01Z" },
+    { name: "wave-field", description: "An interactive site that bends a pattern with a travelling wave and exports looping GIFs", language: "JavaScript", created: "2026-12-06T07:15:44Z", updated: "2026-12-06T07:19:29Z" },
+    { name: "balles-tricolore", description: "An animation based on my uncle Denis's art (French)", language: "JavaScript", created: "2026-12-06T07:49:59Z", updated: "2026-12-06T07:50:26Z" },
+    { name: "Plinko-binomial-distribution", description: "", language: "JavaScript", created: "2026-12-06T07:53:47Z", updated: "2026-12-06T07:54:40Z" },
+    { name: "Lattice-paths", description: "Counts paths from A to B, an application of the binomial expansion", language: "JavaScript", created: "2026-12-06T07:58:21Z", updated: "2026-12-06T07:58:41Z" },
+    { name: "Tangent-belt", description: "Wrap a belt around an n by n grid of spheres", language: "HTML", created: "2026-12-06T08:14:05Z", updated: "2026-12-06T08:14:24Z" },
+    { name: "string-art-studio", description: "Plan and visualize your string art project", language: "HTML", created: "2026-12-06T08:21:08Z", updated: "2026-12-06T08:21:33Z" },
+  ],
+  // Tile pictures, tried in this order:
+  //   1. preview.png in the project's own repo (your own screenshot, the most accurate)
+  //   2. an automatic screenshot of the live site from thum.io (free up to 1,000 views a month)
+  //   3. the generated pattern, if neither of those loads
+  screenshots: true,
+  // How long to cache the GitHub API response (minutes). Avoids the 60 req/hour limit.
+  cacheMinutes: 30,
+};
+
+/* ========================================================= */
+const host = location.hostname.toLowerCase();
+const USER = host.endsWith(".github.io") ? host.split(".")[0] : CONFIG.defaultUser;
+const PAGES_ROOT = `https://${USER.toLowerCase()}.github.io`;
+
+const $ = (id) => document.getElementById(id);
+const grid = $("grid"), q = $("q"), sortSel = $("sort"), countEl = $("count");
+let projects = [];
+
+$("profileLink").href = `https://github.com/${USER}`;
+$("profileLink").textContent = `@${USER} on GitHub`;
+
+/* ---------- the pool: calm water, click to toggle waves ---------- */
+(function pool() {
+  const c = $("pool"), ctx = c.getContext("2d");
+  const S = 96, dpr = Math.min(window.devicePixelRatio || 1, 3);
+  c.width = S * dpr; c.height = S * dpr; ctx.scale(dpr, dpr);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let target = 1, p = 1, t = 0;      // p: 0 = waves, 1 = calm. Starts calm; click to bring the waves in.
+  const ripples = [];
+  const WAVES = 4, STEP = 2, pts = [];
+  for (let w = 0; w < WAVES; w++)
+    for (let x = -4; x <= S + 4; x += STEP)
+      pts.push({ w, x, dx: (Math.random() - .5) * 26, dy: -6 - Math.random() * 26, delay: Math.random() * .45 });
+
+  function frame() {
+    if (!still) t += 1 / 60;
+    p += (target - p) * (still ? 1 : .035);
+    ctx.clearRect(0, 0, S, S);
+
+    // water
+    const g = ctx.createRadialGradient(S * .35, S * .3, 4, S / 2, S / 2, S * .75);
+    g.addColorStop(0, "#d4f1f9"); g.addColorStop(1, "#86cde4");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+
+    // pool tile grid, gently refracted by the waves
+    const T = 12, amp = 1.4 * (1 - p) + .25;
+    ctx.lineWidth = 1.3; ctx.strokeStyle = "rgba(255,255,255,.8)";
+    ctx.beginPath();
+    for (let x0 = 0; x0 <= S; x0 += T) {
+      for (let y = 0; y <= S; y += 3) {
+        const x = x0 + Math.sin(y * .13 + t * 1.7) * amp;
+        y ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+    }
+    for (let y0 = 0; y0 <= S; y0 += T) {
+      for (let x = 0; x <= S; x += 3) {
+        const y = y0 + Math.sin(x * .13 + t * 1.5 + 1) * amp;
+        x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+    }
+    ctx.stroke();
+
+    // waves: rows of dots that gather in, or drift apart and fade, as p changes
+    for (const pt of pts) {
+      const q = Math.min(1, Math.max(0, (p - pt.delay) / .55));
+      if (q >= 1) continue;
+      const base = 21 + pt.w * 18;
+      const y0 = base + Math.sin(pt.x * .11 + t * 2.2 + pt.w * 1.4) * 4.2 * (1 - q);
+      const x = pt.x + pt.dx * q, y = y0 + pt.dy * q, r = 1.7 * (1 - q * .6), a = 1 - q;
+      ctx.fillStyle = `rgba(32,112,145,${.35 * a})`;
+      ctx.beginPath(); ctx.arc(x, y + 1.6, r, 0, 6.283); ctx.fill();
+      ctx.fillStyle = `rgba(255,255,255,${a})`;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+    }
+
+    // click ripples
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      if (rp.wait && rp.wait--) continue;
+      rp.r += .9; rp.a -= .014;
+      if (rp.a <= 0) { ripples.splice(i, 1); continue; }
+      ctx.strokeStyle = `rgba(255,255,255,${rp.a})`; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, 6.283); ctx.stroke();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function toggle(x = S / 2, y = S / 2) {
+    target = target ? 0 : 1;
+    if (!still) ripples.push({ x, y, r: 2, a: .9 }, { x, y, r: 0, a: .9, wait: 12 });
+    c.setAttribute("aria-label", target ? "Calm pool: click to bring in the waves" : "Waves: click to calm the water");
+  }
+  c.addEventListener("click", (e) => {
+    const b = c.getBoundingClientRect();
+    toggle((e.clientX - b.left) * S / b.width, (e.clientY - b.top) * S / b.height);
+  });
+  c.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+  });
+  frame();
+})();
+
+/* ---------- helpers ---------- */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const prettyName = (n) => n.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+function hash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function rng(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+function ago(iso) {
+  const s = (new Date(iso) - Date.now()) / 1000;
+  const units = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]];
+  for (const [u, sec] of units) if (Math.abs(s) >= sec) return rtf.format(Math.round(s / sec), u);
+  return "just now";
+}
+
+const LANG_COLORS = {
+  JavaScript: "#f1e05a", TypeScript: "#3178c6", HTML: "#e34c26", CSS: "#663399", Python: "#3572A5",
+  Rust: "#dea584", Go: "#00ADD8", "C++": "#f34b7d", C: "#555555", Java: "#b07219", Svelte: "#ff3e00",
+  Vue: "#41b883", Shell: "#89e051", GLSL: "#5686a5", Processing: "#0096D8", Ruby: "#701516",
+  "Jupyter Notebook": "#DA5B0B", SCSS: "#c6538c", Astro: "#ff5a03", Kotlin: "#A97BFF", Swift: "#F05138",
+};
+
+/* ---------- generated artwork, one per repo, based on what it does ---------- */
+const PAL = {
+  budapest:   ["#5B1A18", "#F1BB7B", "#FD6467", "#D67236"],
+  aquatic:    ["#16404f", "#78B7C5", "#EBCC2A", "#F21A00"],
+  dispatch:   ["#90D4CC", "#BD3027", "#FAEFD1", "#2b2a26"],
+  fox:        ["#46ACC8", "#E2D200", "#DD8D29", "#B40F20"],
+  tricolore:  ["#14213d", "#3d7fd9", "#f4f1ea", "#EF4135"],
+  tenenbaums: ["#FAEFD1", "#C93312", "#899DA4", "#DC863B"],
+  asteroid:   ["#CEB175", "#E54E21", "#0A9F9D", "#6C8645"],
+  moonrise:   ["#24281A", "#F3DF6C", "#CEAB07", "#D5D5D3"],
+  isle:       ["#0F0D0E", "#CCBA72", "#9986A5", "#D9D0D3"],
+};
+const PAL_LIST = Object.values(PAL);
+const fx = (n) => +n.toFixed(1);
+const svgWrap = (bg, body, defs = "") =>
+  `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${defs ? `<defs>${defs}</defs>` : ""}<rect width="200" height="200" fill="${bg}"/>${body}</svg>`;
+function arcPts(cx, cy, r, a0, a1, n = 10) {
+  let d = a1 - a0;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  const pts = [];
+  for (let i = 0; i <= n; i++) { const a = a0 + d * i / n; pts.push(`${fx(cx + r * Math.cos(a))},${fx(cy + r * Math.sin(a))}`); }
+  return pts;
+}
+const H = Math.PI / 2;
+
+const ART = {
+  // Smooth two-colour Truchet tiles
+  grid(r, [bg, c1]) {
+    const T = 25; let out = "", caps = "";
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+      const o = r() < .5 ? 1 : 0, X = x * T, Y = y * T, swap = (x + y + o) % 2;
+      const capC = swap ? bg : c1, bandC = swap ? c1 : bg;
+      out += `<rect x="${X}" y="${Y}" width="${T}" height="${T}" fill="${bandC}" shape-rendering="crispEdges"/>`;
+      const corners = o ? [[X + T, Y, H], [X, Y + T, -H]] : [[X, Y, 0], [X + T, Y + T, Math.PI]];
+      for (const [cx, cy, a0] of corners)
+        caps += `<path d="M${cx},${cy}L${arcPts(cx, cy, T / 2, a0, a0 + H, 14).join("L")}Z" fill="${capC}" stroke="${capC}" stroke-width=".7"/>`;
+    }
+    return svgWrap(bg, out + caps);
+  },
+  // Striped Truchet "cloud" tiles: concentric arcs that always connect
+  clouds(r, [bg, c1, c2]) {
+    const T = 40; let out = "";
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
+      const X = x * T, Y = y * T, o = r() < .5;
+      const corners = o ? [[X + T, Y, H], [X, Y + T, -H]] : [[X, Y, 0], [X + T, Y + T, Math.PI]];
+      for (const [cx, cy, a0] of corners)
+        for (const [rad, col] of [[T / 6, c1], [T / 2, c2], [5 * T / 6, c1]])
+          out += `<path d="M${arcPts(cx, cy, rad, a0, a0 + H).join("L")}" stroke="${col}"/>`;
+    }
+    return svgWrap(bg, `<g fill="none" stroke-width="${fx(T / 7)}" stroke-linecap="round">${out}</g>`);
+  },
+  // Hexagonal Truchet: three arcs per hex joining neighbouring edge midpoints
+  hex(r, [bg, c1, c2]) {
+    const s = 17, h3 = Math.sqrt(3) * s; let arcs = "", cells = "";
+    for (let c = -1; c < 10; c++) for (let row = -1; row < 8; row++) {
+      const cx = c * 1.5 * s, cy = row * h3 + (c % 2 ? h3 / 2 : 0);
+      const V = [...Array(6)].map((_, k) => [cx + s * Math.cos(k * Math.PI / 3), cy + s * Math.sin(k * Math.PI / 3)]);
+      const M = V.map((v, k) => { const w = V[(k + 1) % 6]; return [(v[0] + w[0]) / 2, (v[1] + w[1]) / 2]; });
+      cells += `<path d="M${V.map((v) => v.map(fx).join(",")).join("L")}Z"/>`;
+      const start = r() < .5 ? 0 : 1;
+      for (let k = start; k < 6; k += 2) {
+        const v = V[k], m1 = M[(k + 5) % 6], m2 = M[k];
+        arcs += `<path d="M${arcPts(v[0], v[1], s / 2, Math.atan2(m1[1] - v[1], m1[0] - v[0]), Math.atan2(m2[1] - v[1], m2[0] - v[0])).join("L")}"/>`;
+      }
+    }
+    return svgWrap(bg, `<g fill="none" stroke="${c2}" stroke-opacity=".35" stroke-width="1">${cells}</g><g fill="none" stroke="${c1}" stroke-width="${fx(s / 3)}" stroke-linecap="round">${arcs}</g>`);
+  },
+  // Coloured bands bent by a travelling wave
+  wave(r, [bg, c1, c2, c3]) {
+    const cols = [c1, c2, c3, bg], k = .04 + r() * .02, ph = r() * 6; let out = "";
+    const curve = (i) => { const p = []; for (let x = 0; x <= 200; x += 5) p.push([x, i * 16 - 16 + 11 * Math.sin(x * k + i * .45 + ph)]); return p; };
+    for (let i = 0; i < 15; i++) {
+      const a = curve(i), b = curve(i + 1).reverse();
+      out += `<path d="M${a.concat(b).map((p) => p.map(fx).join(",")).join("L")}Z" fill="${cols[i % 4]}"/>`;
+    }
+    return svgWrap(bg, out);
+  },
+  // Bleu, blanc, rouge balls
+  balls(r, [bg, blue, white, red]) {
+    const cols = [blue, white, red]; let out = "", i = 0;
+    for (let y = 22; y < 200; y += 34) for (let x = (y / 34) % 2 ? 36 : 18; x < 200; x += 36) {
+      const rad = 9 + r() * 7, X = x + (r() - .5) * 8, Y = y + (r() - .5) * 8, c = cols[(i++ + (r() < .3 ? 1 : 0)) % 3];
+      out += `<circle cx="${fx(X)}" cy="${fx(Y)}" r="${fx(rad)}" fill="${c}"/><circle cx="${fx(X - rad * .35)}" cy="${fx(Y - rad * .35)}" r="${fx(rad * .22)}" fill="#fff" fill-opacity=".35"/>`;
+    }
+    return svgWrap(bg, out);
+  },
+  // Plinko board over a binomial histogram
+  plinko(r, [bg, ball, peg, bar]) {
+    let out = ""; const rows = 8, dx = 18;
+    const C = (n, k) => { let v = 1; for (let i = 1; i <= k; i++) v = v * (n - i + 1) / i; return v; };
+    for (let k = 0; k <= rows; k++) {
+      const hgt = C(rows, k) / C(rows, rows / 2) * 52;
+      out += `<rect x="${fx(100 + (k - rows / 2) * dx - 7)}" y="${fx(188 - hgt)}" width="14" height="${fx(hgt)}" rx="2" fill="${bar}"/>`;
+    }
+    for (let row = 0; row < rows; row++) for (let k = 0; k <= row; k++)
+      out += `<circle cx="${fx(100 + (k - row / 2) * dx)}" cy="${16 + row * 13}" r="2.6" fill="${peg}"/>`;
+    let x = 100, path = `M100,8`;
+    for (let row = 0; row < rows; row++) { x += (r() < .5 ? -1 : 1) * dx / 2; path += `L${fx(x)},${22 + row * 13}`; }
+    out += `<path d="${path}" fill="none" stroke="${ball}" stroke-width="1.6" stroke-dasharray="3 3"/><circle cx="${fx(x)}" cy="${22 + (rows - 1) * 13}" r="5" fill="${ball}"/>`;
+    out += `<line x1="18" y1="188.5" x2="182" y2="188.5" stroke="${peg}" stroke-width="1.5"/>`;
+    return svgWrap(bg, out);
+  },
+  // Monotone lattice paths from A to B
+  lattice(r, [bg, main, alt, grid]) {
+    const n = 6, g = 26, o = 35; let out = "";
+    for (let i = 0; i <= n; i++)
+      out += `<line x1="${o}" y1="${o + i * g}" x2="${o + n * g}" y2="${o + i * g}"/><line x1="${o + i * g}" y1="${o}" x2="${o + i * g}" y2="${o + n * g}"/>`;
+    out = `<g stroke="${grid}" stroke-opacity=".5" stroke-width="1">${out}</g>`;
+    const path = () => {
+      const steps = [...Array(n).fill("R"), ...Array(n).fill("U")].sort(() => r() - .5);
+      let x = o, y = o + n * g, d = `M${x},${y}`;
+      for (const st of steps) { st === "R" ? (x += g) : (y -= g); d += `L${x},${y}`; }
+      return d;
+    };
+    for (let i = 0; i < 5; i++) out += `<path d="${path()}" fill="none" stroke="${alt}" stroke-opacity=".55" stroke-width="3" stroke-linejoin="round"/>`;
+    out += `<path d="${path()}" fill="none" stroke="${main}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    out += `<circle cx="${o}" cy="${o + n * g}" r="6" fill="${main}"/><circle cx="${o + n * g}" cy="${o}" r="6" fill="${main}"/>`;
+    out += `<g font-family="Futura, Jost, sans-serif" font-size="13" font-weight="700" fill="${grid}"><text x="${o - 22}" y="${o + n * g + 18}">A</text><text x="${o + n * g + 10}" y="${o - 8}">B</text></g>`;
+    return svgWrap(bg, out);
+  },
+  // A belt wrapped tightly around an n × n grid of spheres
+  belt(r, [bg, beltC, accent, sphere], id) {
+    const n = 3, R = 21, sp = 46, start = 100 - sp; let out = "";
+    const defs = `<radialGradient id="s${id}" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="${sphere}"/><stop offset="1" stop-color="#5b5b55"/></radialGradient>`;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++)
+      out += `<circle cx="${start + i * sp}" cy="${start + j * sp}" r="${R}" fill="url(#s${id})"/>`;
+    const a = start - R - 2.5, w = (n - 1) * sp + 2 * R + 5;
+    out += `<rect x="${a}" y="${a}" width="${w}" height="${w}" rx="${R + 2.5}" fill="none" stroke="${beltC}" stroke-width="5"/>`;
+    for (const [x, y] of [[start, a], [start + 2 * sp, a], [a, start], [a, start + 2 * sp], [start, a + w], [start + 2 * sp, a + w], [a + w, start], [a + w, start + 2 * sp]])
+      out += `<circle cx="${x}" cy="${y}" r="3" fill="${accent}"/>`;
+    return svgWrap(bg, out, defs);
+  },
+  // String art: a times-table cardioid on a ring of nails
+  string(r, [bg, c1, c2, nail]) {
+    const N = 72, R = 82, mult = 2 + Math.floor(r() * 3); let lines = "", nails = "";
+    const P = (i) => [100 + R * Math.cos(2 * Math.PI * i / N - H), 100 + R * Math.sin(2 * Math.PI * i / N - H)];
+    for (let i = 0; i < N; i++) {
+      const [x1, y1] = P(i), [x2, y2] = P((i * mult) % N);
+      lines += `<line x1="${fx(x1)}" y1="${fx(y1)}" x2="${fx(x2)}" y2="${fx(y2)}" stroke="${i % 2 ? c1 : c2}"/>`;
+      nails += `<circle cx="${fx(x1)}" cy="${fx(y1)}" r="1.4"/>`;
+    }
+    return svgWrap(bg, `<g stroke-width=".8" stroke-opacity=".9">${lines}</g><g fill="${nail}">${nails}</g>`);
+  },
+};
+
+// Real pictures of the project: its own preview.png first, then an automatic screenshot
+function shot(p) {
+  const own = p.live.replace(/\/?$/, "/") + "preview.png";
+  const auto = "https://image.thum.io/get/width/600/crop/1200/" + p.live;
+  return `<img class="shot" src="${esc(own)}" data-auto="${esc(auto)}" alt="" loading="lazy" decoding="async"
+    onload="this.classList.add('loaded')"
+    onerror="if (this.dataset.auto) { this.src = this.dataset.auto; this.dataset.auto = ''; } else { this.remove(); }">`;
+}
+
+// Which picture and palette each repo gets (matched by name, so similar new repos work too)
+function art(name) {
+  const n = name.toLowerCase(), r = rng(hash(name)), id = hash(name).toString(36);
+  const pick = (key, pal) => ART[key](r, pal, id);
+  if (n.includes("hex")) return pick("hex", PAL.dispatch);
+  if (n.includes("truchet") && n.includes("cloud")) return pick("clouds", PAL.aquatic);
+  if (n.includes("truchet")) return pick("grid", PAL.budapest);
+  if (n.includes("wave")) return pick("wave", PAL.fox);
+  if (n.includes("balle") || n.includes("ball")) return pick("balls", PAL.tricolore);
+  if (n.includes("plinko") || n.includes("binomial")) return pick("plinko", PAL.tenenbaums);
+  if (n.includes("lattice") || n.includes("path")) return pick("lattice", PAL.asteroid);
+  if (n.includes("belt") || n.includes("tangent") || n.includes("sphere")) return pick("belt", PAL.moonrise);
+  if (n.includes("string")) return pick("string", PAL.isle);
+  const keys = ["grid", "clouds", "hex", "wave"];
+  return pick(keys[Math.floor(r() * keys.length)], PAL_LIST[Math.floor(r() * PAL_LIST.length)]);
+}
+
+/* ---------- data ---------- */
+async function fetchRepos() {
+  const key = `repos:${USER}`;
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+  if (cached && Date.now() - cached.t < CONFIG.cacheMinutes * 60000) return cached.data;
+
+  try {
+    let all = [], page = 1;
+    while (page <= 10) {
+      const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&page=${page}&sort=updated`, {
+        headers: { Accept: "application/vnd.github+json" },
+      });
+      if (!res.ok) throw new Error(res.status === 403 ? "GitHub API rate limit reached — try again in a bit." : `GitHub API error ${res.status}`);
+      const batch = await res.json();
+      all = all.concat(batch);
+      if (batch.length < 100) break;
+      page++;
+    }
+    const slim = all.map((r) => ({
+      name: r.name, description: r.description, html_url: r.html_url, homepage: r.homepage,
+      has_pages: r.has_pages, fork: r.fork, archived: r.archived, language: r.language,
+      stargazers_count: r.stargazers_count, pushed_at: r.pushed_at, created_at: r.created_at, topics: r.topics || [],
+    }));
+    try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), data: slim })); } catch (e) {}
+    return slim;
+  } catch (err) {
+    if (cached) return cached.data; // stale cache is better than nothing
+    throw err;
+  }
+}
+
+function toProjects(repos) {
+  const hide = new Set(CONFIG.hide.map((s) => s.toLowerCase()));
+  const selfSite = `${USER}.github.io`.toLowerCase();
+  const list = repos
+    .filter((r) => r.has_pages)
+    .filter((r) => CONFIG.includeForks || !r.fork)
+    .filter((r) => r.name.toLowerCase() !== selfSite && !hide.has(r.name.toLowerCase()))
+    .map((r) => ({
+      name: r.name,
+      title: prettyName(r.name),
+      description: r.description || "",
+      live: r.homepage && /^https?:\/\//i.test(r.homepage) ? r.homepage : `${PAGES_ROOT}/${r.name}/`,
+      repo: r.html_url,
+      language: r.language,
+      stars: r.stargazers_count || 0,
+      updated: r.pushed_at,
+      created: r.created_at,
+      topics: (r.topics || []).slice(0, 4),
+      archived: r.archived,
+    }));
+  const seen = new Set(list.map((p) => p.name.toLowerCase()));
+  for (const k of CONFIG.known) {
+    if (seen.has(k.name.toLowerCase()) || hide.has(k.name.toLowerCase())) continue;
+    seen.add(k.name.toLowerCase());
+    list.push({ name: k.name, title: prettyName(k.name), description: k.description || "",
+      live: `${PAGES_ROOT}/${k.name}/`, repo: `https://github.com/${USER}/${k.name}`,
+      language: k.language || null, stars: 0, updated: k.updated || null, created: k.created || null, topics: [], archived: false });
+  }
+  for (const e of CONFIG.extra) {
+    list.push({ name: e.name, title: prettyName(e.name), description: e.description || "", live: e.url, repo: e.repo || "",
+      language: null, stars: 0, updated: null, created: null, topics: [], archived: false });
+  }
+  return list;
+}
+
+/* ---------- render ---------- */
+function card(p, i) {
+  const lang = p.language ? `<span><i class="dot" style="background:var(--accent)"></i>${esc(p.language)}</span>` : "";
+  const stars = p.stars ? `<span>★ ${p.stars}</span>` : "";
+  const upd = p.updated ? `<span title="Updated ${esc(new Date(p.updated).toLocaleString())}">${esc(ago(p.updated))}</span>` : "";
+  const topics = p.topics.length ? `<div class="topics">${p.topics.map((t) => `<span class="topic">${esc(t)}</span>`).join("")}</div>` : "";
+  return `<article class="card" style="animation-delay:${Math.min(i, 12) * 40}ms">
+    <a class="thumb" href="${esc(p.live)}" target="_blank" rel="noopener" aria-label="Open ${esc(p.title)}">
+      ${art(p.name)}
+      ${CONFIG.screenshots ? shot(p) : ""}
+      <span class="badge"><i></i>${p.archived ? "Archived" : "Live"}</span>
+    </a>
+    <div class="body">
+      <h2><a href="${esc(p.live)}" target="_blank" rel="noopener">${esc(p.title)}</a></h2>
+      <p class="desc${p.description ? "" : " empty"}">${p.description ? esc(p.description) : "No description yet."}</p>
+      ${topics}
+      <div class="meta">${lang}${stars}${upd}</div>
+      <div class="actions">
+        <a class="btn primary" href="${esc(p.live)}" target="_blank" rel="noopener">Open
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+        ${p.repo ? `<a class="btn ghost" href="${esc(p.repo)}" target="_blank" rel="noopener" aria-label="Source code for ${esc(p.title)}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z"/></svg>Code</a>` : ""}
+      </div>
+    </div>
+  </article>`;
+}
+
+function render() {
+  const term = q.value.trim().toLowerCase();
+  const pinned = CONFIG.pinned.map((s) => s.toLowerCase());
+  const by = sortSel.value;
+  const list = projects
+    .filter((p) => !term || [p.name, p.title, p.description, p.language, ...p.topics].join(" ").toLowerCase().includes(term))
+    .sort((a, b) => {
+      const pa = pinned.indexOf(a.name.toLowerCase()), pb = pinned.indexOf(b.name.toLowerCase());
+      if (pa !== pb) return (pa === -1 ? 1e9 : pa) - (pb === -1 ? 1e9 : pb);
+      if (by === "name") return a.title.localeCompare(b.title);
+      if (by === "stars") return b.stars - a.stars || a.title.localeCompare(b.title);
+      if (by === "created") return new Date(b.created || 0) - new Date(a.created || 0);
+      return new Date(b.updated || 0) - new Date(a.updated || 0);
+    });
+
+  countEl.textContent = `${list.length} of ${projects.length} project${projects.length === 1 ? "" : "s"}`;
+  grid.innerHTML = list.length
+    ? list.map(card).join("")
+    : `<div class="state"><strong>${projects.length ? "No matches" : "No live projects yet"}</strong>${
+        projects.length ? "Try a different search." : "Enable GitHub Pages on a repository and it will appear here automatically."}</div>`;
+}
+
+function skeletons(n = 6) {
+  grid.innerHTML = Array.from({ length: n }, () => `<article class="card skeleton">
+    <div class="thumb"></div>
+    <div class="body"><div class="line" style="width:55%;height:16px"></div><div class="line"></div><div class="line" style="width:80%"></div></div>
+  </article>`).join("");
+}
+
+q.addEventListener("input", render);
+sortSel.addEventListener("change", render);
+
+(async function init() {
+  skeletons();
+  try {
+    projects = toProjects(await fetchRepos());
+    render();
+  } catch (err) {
+    projects = toProjects([]);
+    if (projects.length) { render(); return; }
+    countEl.textContent = "";
+    grid.innerHTML = `<div class="state"><strong>Couldn't load projects</strong>${esc(err.message)}<br><br>
+      <a class="btn ghost" href="https://github.com/${esc(USER)}?tab=repositories">Browse repositories on GitHub</a></div>`;
+  }
+})();
+</script>
+</body>
+</html>
